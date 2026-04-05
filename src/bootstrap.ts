@@ -1,0 +1,68 @@
+/**
+ * Bootstrap — registers all entity types, layers, and validators at startup.
+ * Called once from main.tsx before React renders.
+ */
+
+import { entityTypeRegistry, layerRegistry } from '@/registries';
+import { validatorRegistry } from '@/engine/validation/index';
+
+// ─── Entity Types ────────────────────────────────────────────────────────────
+import { worldBibleDescriptor } from '@/entities/worldBible/worldBible.entity';
+
+entityTypeRegistry.register('worldBible', worldBibleDescriptor);
+
+// Future entity types will be added here:
+// entityTypeRegistry.register('faction', factionDescriptor);
+// entityTypeRegistry.register('npc', npcDescriptor);
+// entityTypeRegistry.register('narrativeBeat', narrativeBeatDescriptor);
+// entityTypeRegistry.register('quest', questDescriptor);
+
+// ─── Layers ──────────────────────────────────────────────────────────────────
+layerRegistry.register('world', {
+  id: 'world',
+  displayName: 'World',
+  color: '#6366f1',
+  allowedEntityTypes: ['worldBible', 'faction', 'location'],
+  sortOrder: 0,
+});
+
+layerRegistry.register('npc', {
+  id: 'npc',
+  displayName: 'NPCs',
+  color: '#10b981',
+  allowedEntityTypes: ['npc'],
+  sortOrder: 1,
+});
+
+layerRegistry.register('narrative', {
+  id: 'narrative',
+  displayName: 'Narrative',
+  color: '#f59e0b',
+  allowedEntityTypes: ['narrativeBeat'],
+  sortOrder: 2,
+});
+
+layerRegistry.register('quest', {
+  id: 'quest',
+  displayName: 'Quests',
+  color: '#ef4444',
+  allowedEntityTypes: ['quest'],
+  sortOrder: 3,
+});
+
+// ─── Validation Checks ──────────────────────────────────────────────────────
+import { schemaCheck } from '@/engine/validation/checks/schema.check';
+import { idCheck } from '@/engine/validation/checks/id.check';
+import { referenceCheck } from '@/engine/validation/checks/reference.check';
+
+validatorRegistry.register('schema', schemaCheck);
+validatorRegistry.register('id', idCheck);
+validatorRegistry.register('reference', referenceCheck);
+
+export function bootstrapComplete(): boolean {
+  console.log(
+    `[Bootstrap] Registered ${entityTypeRegistry.size} entity types, ` +
+    `${layerRegistry.size} layers, ${validatorRegistry.size} validators.`,
+  );
+  return true;
+}
