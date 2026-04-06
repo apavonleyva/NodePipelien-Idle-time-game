@@ -4,9 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 import { resolve } from 'path';
 import { imageStoreApi } from './server/imageStoreApi';
 import { visionApi } from './server/visionApi';
+import { adventureDataApi } from './server/adventureDataApi';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), imageStoreApi(), visionApi()],
+  plugins: [react(), tailwindcss(), imageStoreApi(), visionApi(), adventureDataApi()],
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),

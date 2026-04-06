@@ -18,6 +18,7 @@ export interface GraphSlice {
   updateNode: (id: string, patch: Partial<GraphNode>) => void;
   removeNode: (id: string) => void;
   addEdge: (edge: GraphEdge) => void;
+  updateEdge: (id: string, patch: Partial<GraphEdge>) => void;
   removeEdge: (id: string) => void;
   undo: () => void;
   redo: () => void;
@@ -105,6 +106,18 @@ export const createGraphSlice: StateCreator<GraphSlice, [], [], GraphSlice> = (s
       const newState = { ...state, edges: [...state.edges, edge] };
       assertInvariants(newState);
       eventBus.emit('edge.added', { edgeId: edge.id, from: edge.from, to: edge.to });
+      return newState;
+    }),
+
+  updateEdge: (id, patch) =>
+    set((state) => {
+      pushUndo(state);
+      const newState = {
+        ...state,
+        edges: state.edges.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+      };
+      assertInvariants(newState);
+      eventBus.emit('edge.added', { edgeId: id, from: '', to: '' });
       return newState;
     }),
 

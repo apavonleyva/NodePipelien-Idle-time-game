@@ -1,13 +1,22 @@
 /**
  * Inspector panel — shows editable fields for the selected node.
  * Uses the entity's schema to determine which fields exist and their types.
+ *
+ * Special cases:
+ *  - quest nodes: the `objectives` array is rendered via QuestObjectiveEditor
+ *    instead of the generic FieldEditor so users can add/remove objectives.
+ *  - npc nodes: an extra "Generate Quest" button appears, which pre-fills the
+ *    quest prompt template with the NPC's name and faction context.
  */
 
 import { useStore } from '@/store';
 import { entityTypeRegistry, promptTemplateRegistry } from '@/registries';
 import { useCallback, useMemo } from 'react';
 import { useLLMGeneration } from '@/hooks/useLLMGeneration';
+import { QuestObjectiveEditor } from './QuestObjectiveEditor';
+import type { Quest } from '@shared/quest';
 
+type QuestObjective = Quest['objectives'][number];
 
 /** Render a single editable field based on its value type. */
 function FieldEditor({
@@ -144,6 +153,9 @@ export function InspectorPanel(): JSX.Element {
     selectNode(null);
   }, [selectedNode, removeNode, selectNode]);
 
+  const openImageGen = useStore((s) => s.openImageGen);
+  const comfyuiEnabled = useStore((s) => s.comfyuiConfig.enabled);
+
   const { generate, isGenerating } = useLLMGeneration();
 
   const hasPromptTemplate = useMemo(
@@ -159,8 +171,52 @@ export function InspectorPanel(): JSX.Element {
     });
   }, [selectedNode, generate]);
 
-  // Fields to skip in the editor (shown in header or not user-editable)
+  /**
+   * "Generate Quest" button shown when an NPC node is selected.
+   * Passes the NPC's name, factionId, and canvas context into the quest prompt.
+   */
+  const handleOpenImageGen = useCallback(() => {
+    if (!selectedNode) return;
+    openImageGen(selectedNode.id);
+  }, [selectedNode, openImageGen]);
+
+  const handleGenerateQuestFromNPC = useCallback(() => {
+    if (!selectedNode || selectedNode.entityType !== 'npc') return;
+    const fields = selectedNode.data as Record<string, unknown>;
+    const npcName = (fields.name as string | undefined) ?? '';
+    const factionName = (fields.factionId as string | undefined) ?? '';
+
+    // Collect existing quest titles for the "create something different" hint
+    const existingQuests = nodes
+      .filter((n) => n.entityType === 'quest')
+      .map((n) => (n.data as Record<string, unknown>).title as string | undefined)
+      .filter((t): t is string => Boolean(t));
+
+    // Place the generated quest to the right of the NPC node
+    const position = {
+      x: selectedNode.position.x + 340,
+      y: selectedNode.position.y,
+    };
+
+    generate({
+      entityType: 'quest',
+      context: { npcName, factionName, existingQuests },
+      position,
+    });
+  }, [selectedNode, nodes, generate]);
+
+  // Fields to skip in the generic editor (shown in header or handled specially)
   const SKIP_FIELDS = new Set(['id']);
+
+  // For quest nodes: also skip `objectives` — rendered by QuestObjectiveEditor
+  const isQuestNode = selectedNode?.entityType === 'quest';
+  const isNpcNode = selectedNode?.entityType === 'npc';
+
+  const currentObjectives = useMemo((): QuestObjective[] => {
+    if (!isQuestNode || !selectedNode) return [];
+    // Type assertion: validated by zod schema on ingestion
+    return (selectedNode.data.objectives as QuestObjective[] | undefined) ?? [];
+  }, [isQuestNode, selectedNode]);
 
   return (
     <aside
@@ -206,7 +262,12 @@ export function InspectorPanel(): JSX.Element {
           {/* Editable fields */}
           <div className="p-3 flex flex-col gap-3">
             {Object.entries(selectedNode.data as Record<string, unknown>)
-              .filter(([key]) => !SKIP_FIELDS.has(key))
+              .filter(([key]) => {
+                if (SKIP_FIELDS.has(key)) return false;
+                // Objectives rendered separately for quest nodes
+                if (isQuestNode && key === 'objectives') return false;
+                return true;
+              })
               .map(([key, value]) => (
                 <FieldEditor
                   key={key}
@@ -216,9 +277,35 @@ export function InspectorPanel(): JSX.Element {
                   disabled={selectedNode.locked}
                 />
               ))}
+
+            {/* ── Quest-specific: objectives editor ── */}
+            {isQuestNode && (
+              <QuestObjectiveEditor
+                objectives={currentObjectives}
+                onChange={(updated) => handleFieldChange('objectives', updated)}
+                disabled={selectedNode.locked}
+              />
+            )}
           </div>
 
-          {/* LLM Regenerate */}
+          {/* ── NPC-specific: generate quest button ── */}
+          {isNpcNode && (
+            <div className="px-3 py-2 border-t" style={{ borderColor: 'var(--game-border)' }}>
+              <p className="text-[10px] mb-1.5" style={{ color: 'var(--game-text-muted)' }}>
+                Generate a quest for this NPC:
+              </p>
+              <button
+                className="w-full px-3 py-1.5 text-xs rounded font-medium transition-colors"
+                style={{ backgroundColor: '#ef4444', color: 'white' }}
+                onClick={handleGenerateQuestFromNPC}
+                disabled={isGenerating || selectedNode.locked}
+              >
+                {isGenerating ? 'Generating...' : '⚔️ Generate Quest from NPC'}
+              </button>
+            </div>
+          )}
+
+          {/* LLM Regenerate (entity's own type) */}
           {hasPromptTemplate && (
             <div className="px-3 py-2 border-t" style={{ borderColor: 'var(--game-border)' }}>
               <button
@@ -228,6 +315,20 @@ export function InspectorPanel(): JSX.Element {
                 disabled={isGenerating || selectedNode.locked}
               >
                 {isGenerating ? 'Generating...' : '✨ Regenerate with LLM'}
+              </button>
+            </div>
+          )}
+
+          {/* Generate Image button — shown when ComfyUI is enabled */}
+          {comfyuiEnabled && (
+            <div className="px-3 py-2 border-t" style={{ borderColor: 'var(--game-border)' }}>
+              <button
+                className="w-full px-3 py-1.5 text-xs rounded font-medium transition-colors"
+                style={{ backgroundColor: '#f472b6', color: 'white' }}
+                onClick={handleOpenImageGen}
+                disabled={selectedNode.locked}
+              >
+                Generate Image
               </button>
             </div>
           )}

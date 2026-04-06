@@ -39,7 +39,6 @@ export function WizardRoot(): JSX.Element | null {
   const StepComponent = STEP_COMPONENTS[currentStepId];
   const isFirstStep = stepIndex === 0;
   const isLastStep = stepIndex === WIZARD_STEPS.length - 1;
-  const progress = ((stepIndex + 1) / WIZARD_STEPS.length) * 100;
 
   /** Check if the current step has enough data to proceed. */
   const canProceed = (): boolean => {

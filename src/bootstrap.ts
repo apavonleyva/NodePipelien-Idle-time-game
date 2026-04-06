@@ -3,7 +3,7 @@
  * Called once from main.tsx before React renders.
  */
 
-import { entityTypeRegistry, layerRegistry, promptTemplateRegistry } from '@/registries';
+import { entityTypeRegistry, layerRegistry, promptTemplateRegistry, graphOpRegistry } from '@/registries';
 import { validatorRegistry } from '@/engine/validation/index';
 
 // ─── Entity Types ────────────────────────────────────────────────────────────
@@ -65,6 +65,8 @@ import { locationSemanticCheck } from '@/entities/location/location.validators';
 import { npcSemanticCheck } from '@/entities/npc/npc.validators';
 import { narrativeBeatSemanticCheck } from '@/entities/narrativeBeat/narrativeBeat.validators';
 import { questSemanticCheck } from '@/entities/quest/quest.validators';
+import { narrativeGraphCheck } from '@/engine/validation/checks/narrativeGraph.check';
+import { questChainCheck } from '@/engine/validation/checks/questChain.check';
 
 validatorRegistry.register('schema', schemaCheck);
 validatorRegistry.register('id', idCheck);
@@ -74,6 +76,44 @@ validatorRegistry.register('location-semantic', locationSemanticCheck);
 validatorRegistry.register('npc-semantic', npcSemanticCheck);
 validatorRegistry.register('narrativeBeat-semantic', narrativeBeatSemanticCheck);
 validatorRegistry.register('quest-semantic', questSemanticCheck);
+validatorRegistry.register('narrativeGraph', narrativeGraphCheck);
+validatorRegistry.register('quest-chain', questChainCheck);
+
+// ─── Graph Op Handlers ──────────────────────────────────────────────────────
+graphOpRegistry.register('addNode', {
+  opType: 'addNode',
+  displayName: 'Add Node',
+  description: 'Create a new entity node on the graph.',
+  color: '#10b981',
+});
+
+graphOpRegistry.register('updateNode', {
+  opType: 'updateNode',
+  displayName: 'Update Node',
+  description: 'Modify one or more data fields of an existing node.',
+  color: '#6366f1',
+});
+
+graphOpRegistry.register('deleteNode', {
+  opType: 'deleteNode',
+  displayName: 'Delete Node',
+  description: 'Remove a node and all its connected edges.',
+  color: '#ef4444',
+});
+
+graphOpRegistry.register('addEdge', {
+  opType: 'addEdge',
+  displayName: 'Add Connection',
+  description: 'Connect two existing nodes with a directed edge.',
+  color: '#f59e0b',
+});
+
+graphOpRegistry.register('deleteEdge', {
+  opType: 'deleteEdge',
+  displayName: 'Delete Connection',
+  description: 'Remove an edge between two nodes.',
+  color: '#ef4444',
+});
 
 // ─── Prompt Templates ──────────────────────────────────────────────────────
 import { worldBiblePrompt } from '@/llm/promptTemplates/worldBible';

@@ -109,7 +109,6 @@ export function useWizardGeneration(args: UseWizardGenerationArgs) {
     setOptions((prev) => prev.filter((o) => o !== option));
 
     // Update wizard step data with all accepted IDs
-    const idKey = `${entityType === 'worldBible' ? 'worldBibleId' : `${getIdArrayKey(stepId)}`}`;
     if (entityType === 'worldBible') {
       setWizardStepData(stepId as 'worldPremise', { worldBibleId: id } as never);
     } else {

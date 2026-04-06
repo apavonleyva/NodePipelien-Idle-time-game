@@ -34,4 +34,11 @@ export interface LLMPort {
 
   /** Generate a text completion. */
   generate(request: LLMRequest): Promise<LLMResponse>;
+
+  /**
+   * Generate a text completion with token-by-token streaming.
+   * Yields each text chunk as it arrives.
+   * Optional — if not implemented, callers should fall back to generate().
+   */
+  generateStream?(request: LLMRequest): AsyncGenerator<string, void, unknown>;
 }

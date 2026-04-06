@@ -14,6 +14,7 @@ import {
   type OnEdgesChange,
   type OnConnect,
   type NodeTypes,
+  type EdgeTypes,
   applyNodeChanges,
   applyEdgeChanges,
   addEdge,
@@ -32,16 +33,28 @@ import { WorldBibleNode } from './nodes/WorldBibleNode';
 import { FactionNode } from './nodes/FactionNode';
 import { LocationNode } from './nodes/LocationNode';
 import { ImageNode } from './nodes/ImageNode';
+import { NarrativeBeatNode } from './nodes/NarrativeBeatNode';
+import { NPCNode } from './nodes/NPCNode';
+import { QuestNode } from './nodes/QuestNode';
+import { ConditionEdge } from './edges/ConditionEdge';
 import { NodePalette } from './NodePalette';
 import { autoLayout } from './autoLayout';
 import { appConfig } from '@config/app.config';
 import type { ImageAsset } from '@shared/image';
+import { DialogSubGraphEditor } from '@/components/dialog/DialogSubGraphEditor';
 
 const NODE_TYPE_MAP: NodeTypes = {
   worldBible: WorldBibleNode,
   faction: FactionNode,
   location: LocationNode,
   image: ImageNode,
+  narrativeBeat: NarrativeBeatNode,
+  npc: NPCNode,
+  quest: QuestNode,
+};
+
+const EDGE_TYPE_MAP: EdgeTypes = {
+  conditionEdge: ConditionEdge,
 };
 
 /** Convert our GraphNode to a React Flow Node. */
@@ -65,13 +78,20 @@ function toFlowNode(gn: GraphNode): Node<BaseNodeData> {
   };
 }
 
-/** Convert our GraphEdge to a React Flow Edge. */
-function toFlowEdge(ge: GraphEdge): Edge {
+/** Convert our GraphEdge to a React Flow Edge.
+ *  Uses 'conditionEdge' type when both endpoints are narrativeBeat nodes.
+ */
+function toFlowEdge(ge: GraphEdge, nodeEntityTypes: Map<string, string>): Edge {
+  const srcType = nodeEntityTypes.get(ge.from);
+  const tgtType = nodeEntityTypes.get(ge.to);
+  const isNarrativeEdge = srcType === 'narrativeBeat' && tgtType === 'narrativeBeat';
   return {
     id: ge.id,
     source: ge.from,
     target: ge.to,
-    label: ge.label,
+    type: isNarrativeEdge ? 'conditionEdge' : undefined,
+    label: isNarrativeEdge ? undefined : ge.label,
+    data: isNarrativeEdge ? { condition: ge.condition } : undefined,
     style: { stroke: 'var(--game-text-muted)', strokeWidth: 2 },
     labelStyle: { fill: 'var(--game-text-secondary)', fontSize: 11 },
   };
@@ -90,6 +110,7 @@ function NodeCanvasInner(): JSX.Element {
   const undo = useStore((s) => s.undo);
   const redo = useStore((s) => s.redo);
   const selectNode = useStore((s) => s.selectNode);
+  const openDialogEditor = useStore((s) => s.openDialogEditor);
 
   const addImageToStore = useStore((s) => s.addImage);
 
@@ -98,6 +119,15 @@ function NodeCanvasInner(): JSX.Element {
 
   // Context menu state
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; flowPos: { x: number; y: number } } | null>(null);
+
+  // Build a map from nodeId → entityType for dynamic edge type derivation
+  const nodeEntityTypeMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const n of nodes) {
+      map.set(n.id, n.entityType);
+    }
+    return map;
+  }, [nodes]);
 
   // Filter nodes by visible layers
   const filteredNodes = useMemo(() => {
@@ -114,7 +144,10 @@ function NodeCanvasInner(): JSX.Element {
 
   // Convert to React Flow format
   const flowNodes = useMemo(() => filteredNodes.map(toFlowNode), [filteredNodes]);
-  const flowEdges = useMemo(() => filteredEdges.map(toFlowEdge), [filteredEdges]);
+  const flowEdges = useMemo(
+    () => filteredEdges.map((e) => toFlowEdge(e, nodeEntityTypeMap)),
+    [filteredEdges, nodeEntityTypeMap],
+  );
 
   const onNodesChange: OnNodesChange = useCallback((changes) => {
     // Handle position changes by syncing back to store
@@ -327,6 +360,14 @@ function NodeCanvasInner(): JSX.Element {
     setContextMenu(null);
   }, [nodes, addNode]);
 
+  // Double-click NPC node → open dialog editor
+  const onNodeDoubleClick = useCallback((_event: React.MouseEvent, node: Node) => {
+    const graphNode = nodes.find((n) => n.id === node.id);
+    if (graphNode?.entityType === 'npc') {
+      openDialogEditor(graphNode.id);
+    }
+  }, [nodes, openDialogEditor]);
+
   // Auto-layout handler
   const handleAutoLayout = useCallback(() => {
     const positioned = autoLayout(filteredNodes, filteredEdges);
@@ -352,9 +393,11 @@ function NodeCanvasInner(): JSX.Element {
         nodes={flowNodes}
         edges={flowEdges}
         nodeTypes={NODE_TYPE_MAP}
+        edgeTypes={EDGE_TYPE_MAP}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        onNodeDoubleClick={onNodeDoubleClick}
         onPaneContextMenu={onPaneContextMenu}
         onPaneClick={onPaneClick}
         fitView
@@ -424,8 +467,12 @@ function NodeCanvasInner(): JSX.Element {
 
 export function NodeCanvas(): JSX.Element {
   return (
-    <ReactFlowProvider>
-      <NodeCanvasInner />
-    </ReactFlowProvider>
+    <>
+      <ReactFlowProvider>
+        <NodeCanvasInner />
+      </ReactFlowProvider>
+      {/* Dialog sub-graph editor renders as a portal overlay */}
+      <DialogSubGraphEditor />
+    </>
   );
 }

@@ -21,9 +21,19 @@ export interface LayerDescriptor {
 export const layerRegistry = new Registry<string, LayerDescriptor>('LayerRegistry');
 
 // ─── Graph Op Registry ───────────────────────────────────────────────────────
+
+/**
+ * Descriptor for a registered graph operation type.
+ * Used by ProposedOpsList and any future tooling that needs to know about ops.
+ */
 export interface GraphOpHandler {
+  /** Must match the `op` discriminant in GraphOpSchema. */
   opType: string;
   displayName: string;
+  /** Short description of what this op does. */
+  description: string;
+  /** Tailwind-compatible color token or CSS color for the diff card accent. */
+  color: string;
 }
 
 export const graphOpRegistry = new Registry<string, GraphOpHandler>('GraphOpRegistry');
