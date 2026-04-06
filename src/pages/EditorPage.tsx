@@ -3,6 +3,7 @@ import { ChatPanel } from '@/components/layout/ChatPanel';
 import { NodeCanvas } from '@/components/canvas/NodeCanvas';
 import { InspectorPanel } from '@/components/layout/InspectorPanel';
 import { ThreeOptionPicker } from '@/components/picker/ThreeOptionPicker';
+import { WizardRoot } from '@/components/wizard/WizardRoot';
 
 export default function EditorPage(): JSX.Element {
   return (
@@ -14,6 +15,7 @@ export default function EditorPage(): JSX.Element {
         <InspectorPanel />
       </div>
       <ThreeOptionPicker />
+      <WizardRoot />
     </div>
   );
 }

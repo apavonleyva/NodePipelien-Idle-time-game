@@ -14,6 +14,7 @@ const LAYERS: Array<{ id: LayerId; label: string; shortcut: string }> = [
 export function TopBar(): JSX.Element {
   const activeLayer = useStore((s) => s.activeLayer);
   const setActiveLayer = useStore((s) => s.setActiveLayer);
+  const openWizard = useStore((s) => s.openWizard);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
@@ -42,6 +43,14 @@ export function TopBar(): JSX.Element {
         </nav>
 
         <div className="flex gap-2">
+          <button
+            className="px-3 py-1 text-sm rounded"
+            style={{ backgroundColor: 'var(--game-accent)', color: 'var(--game-bg-base)' }}
+            onClick={openWizard}
+            title="Ctrl+W"
+          >
+            Wizard
+          </button>
           <button className="px-3 py-1 text-sm rounded"
             style={{ backgroundColor: 'var(--game-bg-elevated)', color: 'var(--game-text-primary)' }}>
             Export

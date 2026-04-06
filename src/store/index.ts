@@ -8,8 +8,9 @@ import { createLayerSlice, type LayerSlice } from './layerSlice';
 import { createSelectionSlice, type SelectionSlice } from './selectionSlice';
 import { createLLMSlice, type LLMSlice } from './llmSlice';
 import { createImageSlice, type ImageSlice } from './imageSlice';
+import { createWizardSlice, type WizardSlice } from './wizardSlice';
 
-export type AppStore = GraphSlice & LayerSlice & SelectionSlice & LLMSlice & ImageSlice;
+export type AppStore = GraphSlice & LayerSlice & SelectionSlice & LLMSlice & ImageSlice & WizardSlice;
 
 export const useStore = create<AppStore>()((...args) => ({
   ...createGraphSlice(...args),
@@ -17,4 +18,5 @@ export const useStore = create<AppStore>()((...args) => ({
   ...createSelectionSlice(...args),
   ...createLLMSlice(...args),
   ...createImageSlice(...args),
+  ...createWizardSlice(...args),
 }));

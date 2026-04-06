@@ -1,7 +1,16 @@
 import { useNavigate } from 'react-router-dom';
+import { useStore } from '@/store';
 
 export default function HomePage(): JSX.Element {
   const navigate = useNavigate();
+  const openWizard = useStore((s) => s.openWizard);
+  const resetWizard = useStore((s) => s.resetWizard);
+
+  const handleNewAdventure = () => {
+    resetWizard();
+    openWizard();
+    navigate('/editor');
+  };
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-8"
@@ -15,7 +24,7 @@ export default function HomePage(): JSX.Element {
 
       <div className="flex gap-4">
         <button
-          onClick={() => navigate('/editor')}
+          onClick={handleNewAdventure}
           className="px-6 py-3 rounded-lg text-lg font-semibold transition-colors cursor-pointer"
           style={{
             backgroundColor: 'var(--game-accent)',
@@ -25,6 +34,7 @@ export default function HomePage(): JSX.Element {
           New Adventure
         </button>
         <button
+          onClick={() => navigate('/editor')}
           className="px-6 py-3 rounded-lg text-lg font-semibold transition-colors cursor-pointer"
           style={{
             backgroundColor: 'var(--game-bg-elevated)',
