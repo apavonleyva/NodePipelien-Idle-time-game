@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── CSS Custom Properties ─────────────────────────────────────────────────── */
+
+:root {
+  --color-bg: #020617;
+  --color-surface: #0f172a;
+  --color-surface-2: #1e293b;
+  --color-surface-3: #334155;
+  --color-border: #334155;
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #94a3b8;
+  --color-accent: #f59e0b;
+  --color-accent-hover: #fbbf24;
+  /* Node type colors */
+  --color-node-world: #7c3aed;
+  --color-node-stats: #0ea5e9;
+  --color-node-factions: #10b981;
+  --color-node-biomes: #22c55e;
+  --color-node-npcs: #f97316;
+  --color-node-quests: #ec4899;
+  --color-node-items: #a78bfa;
+  --color-node-dungeons: #ef4444;
+  --color-node-buildings: #84cc16;
+  /* Edge colors */
+  --color-edge: #475569;
+  --color-edge-active: #f59e0b;
+}
+
+/* ─── Light Theme Overrides ──────────────────────────────────────────────────── */
+
+body.theme-light {
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f5f9;
+  --color-surface-3: #e2e8f0;
+  --color-border: #cbd5e1;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #64748b;
+  --color-accent: #d97706;
+  --color-accent-hover: #b45309;
+  --color-edge: #94a3b8;
+  --color-edge-active: #d97706;
+}
+
+/* Flip Tailwind surface scale in light mode */
+body.theme-light .bg-surface-950  { background-color: #f8fafc !important; }
+body.theme-light .bg-surface-900  { background-color: #ffffff !important; }
+body.theme-light .bg-surface-900\/80 { background-color: rgba(255,255,255,0.92) !important; }
+body.theme-light .bg-surface-900\/50 { background-color: rgba(255,255,255,0.75) !important; }
+body.theme-light .bg-surface-800  { background-color: #f1f5f9 !important; }
+body.theme-light .bg-surface-800\/50 { background-color: rgba(241,245,249,0.6) !important; }
+body.theme-light .bg-surface-700  { background-color: #e2e8f0 !important; }
+body.theme-light .bg-surface-700\/50 { background-color: rgba(226,232,240,0.6) !important; }
+body.theme-light .bg-surface-600  { background-color: #cbd5e1 !important; }
+
+body.theme-light .text-surface-100 { color: #0f172a !important; }
+body.theme-light .text-surface-200 { color: #1e293b !important; }
+body.theme-light .text-surface-300 { color: #334155 !important; }
+body.theme-light .text-surface-400 { color: #475569 !important; }
+body.theme-light .text-surface-500 { color: #64748b !important; }
+body.theme-light .text-surface-600 { color: #94a3b8 !important; }
+
+body.theme-light .border-surface-800 { border-color: #e2e8f0 !important; }
+body.theme-light .border-surface-700 { border-color: #cbd5e1 !important; }
+body.theme-light .border-surface-600 { border-color: #94a3b8 !important; }
+
+body.theme-light .divide-surface-800 > * + * { border-color: #e2e8f0 !important; }
+
+/* ─── Scrollbars ─────────────────────────────────────────────────────────────── */
+
+@layer base {
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+  body.theme-light ::-webkit-scrollbar-track { background: #f1f5f9; }
+  body.theme-light ::-webkit-scrollbar-thumb { background: #cbd5e1; }
+}
+
+/* ─── Animations ─────────────────────────────────────────────────────────────── */
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.35s ease-out both;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

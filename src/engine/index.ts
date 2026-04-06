@@ -1,0 +1,8 @@
+export { GameEngine } from './GameEngine'
+export type { TickResult } from './GameEngine'
+export { RegistryManager } from './RegistryManager'
+export { resolveStats } from './EffectResolver'
+export { checkRequirements } from './RequirementsChecker'
+export type { CheckResult } from './RequirementsChecker'
+export { saveGame, loadGame, deleteSave, exportSave, importSave } from './SaveManager'
+export { xpForLevel, xpForNextLevel, levelFromXp, xpProgress } from './XPCalculator'

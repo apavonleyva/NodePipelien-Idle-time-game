@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find C:/Users/apavo/Documents/AI/Games -name *idle-creator* -o -name *node-mode* -o -name *interactive-plan*)",
+      "Bash(find C:/Users/apavo -name *plan*.md -not -path */node_modules/*)",
+      "Bash(find 'C:/Users/apavo/Documents/AI/Games/Idle Creator Node Mode Interactive/src' -not -path */node_modules/* -type f)",
+      "Bash(find 'C:/Users/apavo/Documents/AI/Games/Idle Creator Node Mode Interactive' -not -path */node_modules/* -maxdepth 2 -type f)",
+      "Bash(find 'C:/Users/apavo/Documents/AI/Games/Idle Creator Node Mode Interactive/src' -type f ! -path */node_modules/*)",
+      "Bash(find 'C:/Users/apavo/Documents/AI/Games/Idle Creator Node Mode Interactive' -name shared-schemas -o -name *.schema.ts ! -path */node_modules/*)",
+      "Bash(find 'C:/Users/apavo/Documents/AI/Games/Idle Creator Node Mode Interactive/src' -name *.ts -o -name *.tsx)",
+      "Bash(grep -E \"\\\\.\\(md|json|ts|tsx|js\\)$\")",
+      "Bash(find C:/Users/apavo/Documents/AI/Games -name *idle-creator* -o -name *plan*.md)",
+      "Bash(find C:/Users/apavo/.claude -name *idle* -o -name *plan*)",
+      "Bash(find C:/Users/apavo/Documents/AI/Games -name *plan* -not -path */node_modules/*)",
+      "Bash(find 'E:/AI/AI can edit-ConfyUI' -type f -name *.py -o -name *.js -o -name *.json)",
+      "Bash(find C:/Users/apavo/Documents/AI/Games -name *idle* -o -name *plan*)",
+      "Bash(find 'E:/AI/AI can edit-ConfyUI/ComfyUI_windows_portable_nvidia/ComfyUI/web' -type f -name *.js)",
+      "Bash(find 'E:/AI/AI can edit-ConfyUI/' -type f -not -path */.git/* -not -path */node_modules/* -not -path */__pycache__/*)",
+      "Bash(find 'E:/AI/AI can edit-ConfyUI/ComfyUI_windows_portable_nvidia/' -maxdepth 3 -name *.py -type f)",
+      "Bash(find 'E:/AI/AI can edit-ConfyUI/ComfyUI_windows_portable_nvidia/ComfyUI' -maxdepth 2 -name *.py -type f)",
+      "Bash(xargs cat:*)",
+      "Bash(find C:/Users/apavo/Documents/AI/Games/NodePipelien-Idle-time-game -name *idle-creator* -o -name *plan*)",
+      "Bash(grep -E '\"\"zod\"\"' package.json)"
+    ]
+  }
+}
