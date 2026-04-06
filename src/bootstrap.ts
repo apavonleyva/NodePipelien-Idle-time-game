@@ -3,7 +3,7 @@
  * Called once from main.tsx before React renders.
  */
 
-import { entityTypeRegistry, layerRegistry } from '@/registries';
+import { entityTypeRegistry, layerRegistry, promptTemplateRegistry } from '@/registries';
 import { validatorRegistry } from '@/engine/validation/index';
 
 // ─── Entity Types ────────────────────────────────────────────────────────────
@@ -60,6 +60,15 @@ validatorRegistry.register('id', idCheck);
 validatorRegistry.register('reference', referenceCheck);
 validatorRegistry.register('faction-semantic', factionSemanticCheck);
 validatorRegistry.register('location-semantic', locationSemanticCheck);
+
+// ─── Prompt Templates ──────────────────────────────────────────────────────
+import { worldBiblePrompt } from '@/llm/promptTemplates/worldBible';
+import { factionPrompt } from '@/llm/promptTemplates/faction';
+import { locationPrompt } from '@/llm/promptTemplates/location';
+
+promptTemplateRegistry.register('worldBible', worldBiblePrompt);
+promptTemplateRegistry.register('faction', factionPrompt);
+promptTemplateRegistry.register('location', locationPrompt);
 
 export function bootstrapComplete(): boolean {
   console.log(

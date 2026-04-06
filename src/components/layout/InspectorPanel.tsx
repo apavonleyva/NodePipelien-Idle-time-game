@@ -4,8 +4,9 @@
  */
 
 import { useStore } from '@/store';
-import { entityTypeRegistry } from '@/registries';
+import { entityTypeRegistry, promptTemplateRegistry } from '@/registries';
 import { useCallback, useMemo } from 'react';
+import { useLLMGeneration } from '@/hooks/useLLMGeneration';
 
 
 /** Render a single editable field based on its value type. */
@@ -143,6 +144,21 @@ export function InspectorPanel(): JSX.Element {
     selectNode(null);
   }, [selectedNode, removeNode, selectNode]);
 
+  const { generate, isGenerating } = useLLMGeneration();
+
+  const hasPromptTemplate = useMemo(
+    () => selectedNode ? promptTemplateRegistry.has(selectedNode.entityType) : false,
+    [selectedNode],
+  );
+
+  const handleGenerate = useCallback(() => {
+    if (!selectedNode) return;
+    generate({
+      entityType: selectedNode.entityType,
+      position: selectedNode.position,
+    });
+  }, [selectedNode, generate]);
+
   // Fields to skip in the editor (shown in header or not user-editable)
   const SKIP_FIELDS = new Set(['id']);
 
@@ -201,6 +217,20 @@ export function InspectorPanel(): JSX.Element {
                 />
               ))}
           </div>
+
+          {/* LLM Regenerate */}
+          {hasPromptTemplate && (
+            <div className="px-3 py-2 border-t" style={{ borderColor: 'var(--game-border)' }}>
+              <button
+                className="w-full px-3 py-1.5 text-xs rounded font-medium transition-colors"
+                style={{ backgroundColor: 'var(--game-accent)', color: 'var(--game-bg-base)' }}
+                onClick={handleGenerate}
+                disabled={isGenerating || selectedNode.locked}
+              >
+                {isGenerating ? 'Generating...' : '✨ Regenerate with LLM'}
+              </button>
+            </div>
+          )}
 
           {/* Actions */}
           <div className="p-3 border-t flex gap-2" style={{ borderColor: 'var(--game-border)' }}>

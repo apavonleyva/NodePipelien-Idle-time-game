@@ -57,3 +57,49 @@ function makeEdge(from: string, to: string): GraphEdge {
   return { id: `${from}->${to}`, from, to };
 }
 ```
+
+## LLM pipeline tests (tests/llm/)
+
+### LLMPort mock pattern
+Build typed mocks with explicit generic signatures so TypeScript doesn't widen to `unknown`:
+```ts
+function makeSequenceProvider(responses: string[]): LLMPort {
+  let index = 0;
+  return {
+    id: 'mock-seq', name: 'Mock', 
+    healthCheck: vi.fn<() => Promise<boolean>>().mockResolvedValue(true),
+    listModels: vi.fn<() => Promise<string[]>>().mockResolvedValue([]),
+    generate: vi.fn<(r: LLMRequest) => Promise<LLMResponse>>().mockImplementation(
+      async (): Promise<LLMResponse> => {
+        const text = responses[Math.min(index, responses.length - 1)];
+        index++;
+        return { text, model: 'test-model' };
+      },
+    ),
+  };
+}
+```
+
+### WorldBible minimal valid fixture
+```ts
+const VALID_WORLD_BIBLE: WorldBible = {
+  id: 'wb_test', title: 'Test World',
+  premise: 'A world created specifically for testing the validation pipeline.',
+  themes: ['testing'], tone: 'Systematic and thorough.',
+  setting: { timePeriod: 'Modern', geography: 'A vast testing landscape.' },
+};
+```
+
+### Sanitizer behavior (schemaValidators.ts)
+- Strips HTML tags with `/<[^>]*>/g` — tag content (inner text) SURVIVES
+- `<script>alert(1)</script>Modern` → `alert(1)Modern` (not `Modern`)
+- `<b>Modern</b>` → `Modern` (inner text kept)
+- Also normalizes whitespace and trims
+
+### repairPassMaxRetries = 2 (from appConfig)
+Total attempts when all fail = maxRetries + 1 = 3. Tests that rely on attempt counts
+must pass explicit `maxRetries` to be independent of the config default.
+
+### generateOptions temperature variation
+Injects temperature offsets per option even when BASE_REQUEST has no temperature set.
+Tests should not assert on the temperature value passed to providers.
