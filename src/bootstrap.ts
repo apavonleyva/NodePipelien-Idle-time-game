@@ -8,14 +8,12 @@ import { validatorRegistry } from '@/engine/validation/index';
 
 // ─── Entity Types ────────────────────────────────────────────────────────────
 import { worldBibleDescriptor } from '@/entities/worldBible/worldBible.entity';
+import { factionDescriptor } from '@/entities/faction/faction.entity';
+import { locationDescriptor } from '@/entities/location/location.entity';
 
 entityTypeRegistry.register('worldBible', worldBibleDescriptor);
-
-// Future entity types will be added here:
-// entityTypeRegistry.register('faction', factionDescriptor);
-// entityTypeRegistry.register('npc', npcDescriptor);
-// entityTypeRegistry.register('narrativeBeat', narrativeBeatDescriptor);
-// entityTypeRegistry.register('quest', questDescriptor);
+entityTypeRegistry.register('faction', factionDescriptor);
+entityTypeRegistry.register('location', locationDescriptor);
 
 // ─── Layers ──────────────────────────────────────────────────────────────────
 layerRegistry.register('world', {
@@ -54,10 +52,14 @@ layerRegistry.register('quest', {
 import { schemaCheck } from '@/engine/validation/checks/schema.check';
 import { idCheck } from '@/engine/validation/checks/id.check';
 import { referenceCheck } from '@/engine/validation/checks/reference.check';
+import { factionSemanticCheck } from '@/entities/faction/faction.validators';
+import { locationSemanticCheck } from '@/entities/location/location.validators';
 
 validatorRegistry.register('schema', schemaCheck);
 validatorRegistry.register('id', idCheck);
 validatorRegistry.register('reference', referenceCheck);
+validatorRegistry.register('faction-semantic', factionSemanticCheck);
+validatorRegistry.register('location-semantic', locationSemanticCheck);
 
 export function bootstrapComplete(): boolean {
   console.log(

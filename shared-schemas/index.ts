@@ -37,3 +37,5 @@ export {
 export { npcSchema, type NPC } from './npc';
 export { questSchema, questObjectiveSchema, type Quest } from './quest';
 export { dialogTreeSchema, dialogLineSchema, playerResponseSchema, type DialogTree, type DialogLine, type PlayerResponse } from './dialog';
+export { factionSchema, type Faction } from './faction';
+export { locationSchema, type Location } from './location';
