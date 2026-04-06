@@ -20,7 +20,10 @@
       "Bash(find 'E:/AI/AI can edit-ConfyUI/ComfyUI_windows_portable_nvidia/ComfyUI' -maxdepth 2 -name *.py -type f)",
       "Bash(xargs cat:*)",
       "Bash(find C:/Users/apavo/Documents/AI/Games/NodePipelien-Idle-time-game -name *idle-creator* -o -name *plan*)",
-      "Bash(grep -E '\"\"zod\"\"' package.json)"
+      "Bash(grep -E '\"\"zod\"\"' package.json)",
+      "Bash(find C:/Users/apavo/Documents/AI/Games/NodePipelien-Idle-time-game/.claude/worktrees/stupefied-borg/src -name *.ts -o -name *.tsx)",
+      "Bash(find C:/Users/apavo/Documents/AI/Games/NodePipelien-Idle-time-game -name plan*.md -o -name PLAN*.md -o -name phases*.md -o -name roadmap*.md)",
+      "Bash(find 'C:/Users/apavo/Documents/AI/Games/Idle Creator Node Mode Interactive' -name *.md)"
     ]
   }
 }
