@@ -2,9 +2,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { resolve } from 'path';
+import { imageStoreApi } from './server/imageStoreApi';
+import { visionApi } from './server/visionApi';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), imageStoreApi(), visionApi()],
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),

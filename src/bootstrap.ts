@@ -10,17 +10,19 @@ import { validatorRegistry } from '@/engine/validation/index';
 import { worldBibleDescriptor } from '@/entities/worldBible/worldBible.entity';
 import { factionDescriptor } from '@/entities/faction/faction.entity';
 import { locationDescriptor } from '@/entities/location/location.entity';
+import { imageDescriptor } from '@/entities/image/image.entity';
 
 entityTypeRegistry.register('worldBible', worldBibleDescriptor);
 entityTypeRegistry.register('faction', factionDescriptor);
 entityTypeRegistry.register('location', locationDescriptor);
+entityTypeRegistry.register('image', imageDescriptor);
 
 // ─── Layers ──────────────────────────────────────────────────────────────────
 layerRegistry.register('world', {
   id: 'world',
   displayName: 'World',
   color: '#6366f1',
-  allowedEntityTypes: ['worldBible', 'faction', 'location'],
+  allowedEntityTypes: ['worldBible', 'faction', 'location', 'image'],
   sortOrder: 0,
 });
 
@@ -65,10 +67,16 @@ validatorRegistry.register('location-semantic', locationSemanticCheck);
 import { worldBiblePrompt } from '@/llm/promptTemplates/worldBible';
 import { factionPrompt } from '@/llm/promptTemplates/faction';
 import { locationPrompt } from '@/llm/promptTemplates/location';
+import { visionEntityPrompt } from '@/llm/promptTemplates/visionEntity';
+import { visionContextPrompt } from '@/llm/promptTemplates/visionContext';
+import { imageToStoryPrompt } from '@/llm/promptTemplates/imageToStory';
 
 promptTemplateRegistry.register('worldBible', worldBiblePrompt);
 promptTemplateRegistry.register('faction', factionPrompt);
 promptTemplateRegistry.register('location', locationPrompt);
+promptTemplateRegistry.register('visionEntity', visionEntityPrompt);
+promptTemplateRegistry.register('visionContext', visionContextPrompt);
+promptTemplateRegistry.register('imageToStory', imageToStoryPrompt);
 
 export function bootstrapComplete(): boolean {
   console.log(

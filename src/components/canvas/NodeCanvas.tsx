@@ -31,13 +31,17 @@ import type { BaseNodeData } from './nodes/BaseNode';
 import { WorldBibleNode } from './nodes/WorldBibleNode';
 import { FactionNode } from './nodes/FactionNode';
 import { LocationNode } from './nodes/LocationNode';
+import { ImageNode } from './nodes/ImageNode';
 import { NodePalette } from './NodePalette';
 import { autoLayout } from './autoLayout';
+import { appConfig } from '@config/app.config';
+import type { ImageAsset } from '@shared/image';
 
 const NODE_TYPE_MAP: NodeTypes = {
   worldBible: WorldBibleNode,
   faction: FactionNode,
   location: LocationNode,
+  image: ImageNode,
 };
 
 /** Convert our GraphNode to a React Flow Node. */
@@ -86,6 +90,8 @@ function NodeCanvasInner(): JSX.Element {
   const undo = useStore((s) => s.undo);
   const redo = useStore((s) => s.redo);
   const selectNode = useStore((s) => s.selectNode);
+
+  const addImageToStore = useStore((s) => s.addImage);
 
   const reactFlow = useReactFlow();
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -166,6 +172,125 @@ function NodeCanvasInner(): JSX.Element {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [undo, redo]);
 
+  // Paste image from clipboard (Ctrl+V)
+  useEffect(() => {
+    function handlePaste(e: ClipboardEvent): void {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      const supportedTypes = appConfig.imagen.supportedFormats as readonly string[];
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.kind === 'file' && supportedTypes.includes(item.type)) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (!file) continue;
+
+          const reader = new FileReader();
+          reader.onload = () => {
+            const base64 = reader.result as string;
+            const img = new window.Image();
+            img.onload = () => {
+              const existingIds = new Set(Object.keys(useStore.getState().images));
+              const id = generateId('image', 'pasted', existingIds);
+              const imageAsset: ImageAsset = {
+                id,
+                filename: `pasted_${Date.now()}.${item.type.split('/')[1]}`,
+                mimeType: item.type as 'image/png' | 'image/jpeg' | 'image/webp',
+                width: img.naturalWidth,
+                height: img.naturalHeight,
+                sizeBytes: file.size,
+                sourceType: 'clipboard',
+                attachedNodeIds: [],
+              };
+              addImageToStore(imageAsset);
+
+              // Create an ImageNode at the center of the viewport
+              const center = reactFlow.screenToFlowPosition({
+                x: (wrapperRef.current?.clientWidth ?? 800) / 2,
+                y: (wrapperRef.current?.clientHeight ?? 600) / 2,
+              });
+              const graphNode: GraphNode = {
+                id,
+                entityType: 'image',
+                layer: 'world',
+                position: center,
+                data: imageAsset as unknown as Record<string, unknown>,
+                locked: false,
+                source: 'user',
+              };
+              addNode(graphNode);
+            };
+            img.src = base64;
+          };
+          reader.readAsDataURL(file);
+          break;
+        }
+      }
+    }
+    window.addEventListener('paste', handlePaste);
+    return () => window.removeEventListener('paste', handlePaste);
+  }, [addNode, addImageToStore, reactFlow]);
+
+  // Canvas-level drop handler for image files
+  const onDrop = useCallback((event: React.DragEvent) => {
+    event.preventDefault();
+    const supportedTypes = appConfig.imagen.supportedFormats as readonly string[];
+    const files: File[] = [];
+    for (let i = 0; i < event.dataTransfer.files.length; i++) {
+      const file = event.dataTransfer.files[i];
+      if (supportedTypes.includes(file.type)) {
+        files.push(file);
+      }
+    }
+    if (files.length === 0) return;
+
+    const flowPos = reactFlow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result as string;
+        const img = new window.Image();
+        img.onload = () => {
+          const existingIds = new Set(Object.keys(useStore.getState().images));
+          const id = generateId('image', file.name.replace(/\.[^.]+$/, ''), existingIds);
+          const imageAsset: ImageAsset = {
+            id,
+            filename: file.name,
+            mimeType: file.type as 'image/png' | 'image/jpeg' | 'image/webp',
+            width: img.naturalWidth,
+            height: img.naturalHeight,
+            sizeBytes: file.size,
+            sourceType: 'upload',
+            attachedNodeIds: [],
+          };
+          addImageToStore(imageAsset);
+
+          const position = { x: flowPos.x + i * 30, y: flowPos.y + i * 30 };
+          const graphNode: GraphNode = {
+            id,
+            entityType: 'image',
+            layer: 'world',
+            position,
+            data: imageAsset as unknown as Record<string, unknown>,
+            locked: false,
+            source: 'user',
+          };
+          addNode(graphNode);
+        };
+        img.src = base64;
+      };
+      reader.readAsDataURL(file);
+    }
+  }, [addNode, addImageToStore, reactFlow]);
+
+  const onDragOver = useCallback((event: React.DragEvent) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+  }, []);
+
   // Right-click context menu
   const onPaneContextMenu = useCallback((event: MouseEvent | React.MouseEvent) => {
     event.preventDefault();
@@ -222,7 +347,7 @@ function NodeCanvasInner(): JSX.Element {
   }, [activeLayer]);
 
   return (
-    <div ref={wrapperRef} className="flex-1 relative">
+    <div ref={wrapperRef} className="flex-1 relative" onDrop={onDrop} onDragOver={onDragOver}>
       <ReactFlow
         nodes={flowNodes}
         edges={flowEdges}
